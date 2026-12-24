@@ -72,29 +72,6 @@ fun AgroclimaticReportContent(
             conclusion = analysis.overallConclusion
         )
 
-       /* // 5. Recomendaciones: mostrar solamente action
-        ReportSectionTitle(
-            number = 5,
-            title = "Recomendaciones"
-        )
-
-        ReportJsonFieldList(
-            items = analysis.recommendations,
-            fieldName = "action",
-            emptyMessage = "No se generaron recomendaciones."
-        )
-
-        // 6. Limitaciones: mostrar solamente limitation
-        ReportSectionTitle(
-            number = 6,
-            title = "Limitaciones"
-        )
-
-        ReportJsonFieldList(
-            items = analysis.limitations,
-            fieldName = "limitation",
-            emptyMessage = "No se registraron limitaciones."
-        )*/
     }
 }
 
@@ -132,7 +109,6 @@ private fun ReportSectionTitle(
         )
     }
 }
-
 
 @Composable
 private fun ReportParagraph(
@@ -214,7 +190,6 @@ private fun ReportJsonFieldList(
         }
     }
 }
-
 
 @Composable
 private fun ReportJsonItem(

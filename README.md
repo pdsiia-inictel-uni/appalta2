@@ -47,7 +47,8 @@ cp .env.example .env        # API_BASE_URL del backend local
 ```
 
 1. Copia el modelo `leaf_mt_damage_classifier.tflite` en `app/src/main/assets/`.
-2. Abre el proyecto en Android Studio y ejecuta **app** (build *debug*).
+2. Abre el proyecto en Android Studio y elige la variante **localDebug**
+   (*Build Variants*) y ejecuta **app**.
 
 | Dónde corre la app | `API_BASE_URL` en `.env` |
 |---|---|
@@ -59,15 +60,17 @@ cp .env.example .env        # API_BASE_URL del backend local
 | Archivo | Uso |
 |---|---|
 | `.env.example` | Plantilla documentada (en git) |
-| `.env` | Build **debug** (backend local; permite HTTP) |
-| `.env.production` | Build **release** (solo HTTPS + firma para Play Store) |
+| `.env` | Variante **local** (backend de tu PC; en *debug* permite HTTP) |
+| `.env.production` | Variante **production** (solo HTTPS) y firma del *release* |
+
+La variante **development** apunta al servidor de INICTEL-UNI y no lee archivos `.env`.
 
 ## 📦 Versión de producción
 
 ```bash
 cp .env.example .env.production   # URL https:// y datos del keystore (RELEASE_*)
-./gradlew bundleRelease           # AAB para Play Store
-./gradlew assembleRelease         # APK firmado
+./gradlew bundleProductionRelease     # AAB para Play Store
+./gradlew assembleProductionRelease   # APK firmado
 ```
 
 Detalles y checklist: [DEPLOY.md del backend](https://github.com/pdsiia-inictel-uni/appalta2-backend/blob/main/DEPLOY.md#11-publicar-la-app-android).
@@ -88,7 +91,7 @@ app/src/main/java/pe/inicteluni/appalta2/
 ## 🧪 Tests
 
 ```bash
-./gradlew testDebugUnitTest
+./gradlew testLocalDebugUnitTest
 ```
 
 ## 👥 Equipo

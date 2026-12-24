@@ -1,6 +1,5 @@
 package pe.inicteluni.appalta2.ui.screens
 
-import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,8 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -50,7 +47,6 @@ import pe.inicteluni.appalta2.ui.theme.GreenPrimary
 import pe.inicteluni.appalta2.ui.viewmodels.AuthState
 import pe.inicteluni.appalta2.ui.viewmodels.AuthViewModel
 import pe.inicteluni.appalta2.ui.viewmodels.UserViewModel
-
 
 @Composable
 fun LoginScreen(
@@ -226,7 +222,6 @@ fun LoginScreen(
         Button(
             onClick = {
                 authViewModel.login(email.trim(), password)
-                //onLoginSuccess()
             },
             enabled = !isLoading,
             colors = ButtonDefaults.buttonColors(contentColor = Color(0xFF4ADE80)),
@@ -250,7 +245,6 @@ fun LoginScreen(
             }
         }
 
-
         Spacer(modifier = Modifier.height(12.dp))
 
         Row(
@@ -262,16 +256,6 @@ fun LoginScreen(
             }
         }
 
-        /*OutlinedButton(
-            onClick = {},
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.fillMaxWidth().height(50.dp),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF4ADE80)),
-            border = BorderStroke(2.dp, Color(0xFF4ADE80))
-        ) {
-            Text("SOLICITAR LICENCIA")
-        }*/
-
         Spacer(modifier = Modifier.height(12.dp))
 
         TextButton(onClick = {}) {
@@ -280,4 +264,3 @@ fun LoginScreen(
     }
 
 }
-

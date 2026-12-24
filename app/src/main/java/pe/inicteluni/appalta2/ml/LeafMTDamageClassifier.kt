@@ -10,7 +10,6 @@ import com.google.ai.edge.litert.Accelerator
 import com.google.ai.edge.litert.CompiledModel
 import kotlin.math.exp
 
-
 data class DiagnosisMTResult(
     val mascaraBitmap: Bitmap?,
     val states: List<Pair<Int, Float>>,
@@ -31,14 +30,12 @@ class LeafMTDamageClassifier(
     private val inputBuffers = model.createInputBuffers()
     private val outputBuffers = model.createOutputBuffers()
 
-
     // Constantes de la red
     private val IMG_SIZE = 512
     private val NUM_DAMAGE_CLASSES = 5
     private val NUM_FACE_CLASSES = 2 // Ajustar a tu cantidad de patologías (Ej: Mosca Blanca, Queresas...)
     private val mean = floatArrayOf(0.485f, 0.456f, 0.406f)
     private val std = floatArrayOf(0.229f, 0.224f, 0.225f)
-
 
     fun analyze(bitmap: Bitmap): DiagnosisMTResult? {
         try {
@@ -113,22 +110,12 @@ class LeafMTDamageClassifier(
                 faceProbabilities[faceIndex]
             )
 
-
             // C. SEGMENTACIÓN
             val maskBitmap = createMaskOverlay(maskFlat)
 
             val timePost = System.currentTimeMillis() - startPost
 
-            Log.d(
-                "ML_TIEMPOS",
-                "Pre: ${timePre}ms | Inf: ${timeInf}ms | Post: ${timePost}ms | " +
-                        "Total: ${timePre + timeInf + timePost}ms"
-            )
-
             if (maskBitmap == null) return null
-
-            Log.d("ML_RESULT", "Daños: $damageDetecs")
-            Log.d("ML_RESULT", "Cara: $faceResult")
 
             return DiagnosisMTResult(
                 mascaraBitmap = maskBitmap,
@@ -138,11 +125,9 @@ class LeafMTDamageClassifier(
 
         } catch (e: Exception) {
             Log.e("ML_ERROR", "Error en análisis multitarea: ${e.message}")
-            e.printStackTrace()
             return null
         }
     }
-
 
     private fun createMaskOverlay(maskFlat: FloatArray): Bitmap? {
         val totalPixels = IMG_SIZE * IMG_SIZE // 512 * 512 = 262,144 pixeles

@@ -63,7 +63,6 @@ data class RecentMonitoringLocal(
     val conditionsCount: Int
 )
 
-
 class DatabaseManager(context: Context){
     private val dbHelper = AppDatabase(context)
 
@@ -128,8 +127,6 @@ class DatabaseManager(context: Context){
             }
             val result = db.insertOrThrow("images_metadata", null, values)
 
-            Log.d("DB_IMAGE", "Imagen insertada. ID: $result")
-
             result
 
         } catch (e: Exception) {
@@ -137,8 +134,6 @@ class DatabaseManager(context: Context){
             -1L
         }
     }
-
-
 
     fun deleteDiagnoses(ids: List<Long>): Int {
 
@@ -192,11 +187,6 @@ class DatabaseManager(context: Context){
 
             db.setTransactionSuccessful()
 
-            Log.d(
-                "DB_DIAGNOSES",
-                "Diagnósticos eliminados: $deleted"
-            )
-
             return deleted
 
         } catch (e: Exception) {
@@ -207,19 +197,6 @@ class DatabaseManager(context: Context){
             db.endTransaction()
         }
     }
-
-//    fun deleteDiagnoses(ids: List<Long>): Int {
-//        if(ids.isEmpty()) return 0
-//        val db = dbHelper.writableDatabase
-//        val placeholder = ids.joinToString(",") { "?" }
-//        val result = db.delete(
-//            "diagnostico",
-//            "id_diagnostico IN ($placeholder)",
-//            ids.map { it.toString() }.toTypedArray()
-//        )
-//        db.close()
-//        return result
-//    }
 
     fun insertDiagnosis(
         creationDate: Long,
@@ -244,7 +221,6 @@ class DatabaseManager(context: Context){
 
                 put("sync_status", "LOCAL")
 
-
                 put("source", "LOCAL")
             }
 
@@ -252,11 +228,6 @@ class DatabaseManager(context: Context){
                 "diagnoses",
                 null,
                 values
-            )
-
-            Log.d(
-                "DB_DIAGNOSIS",
-                "Diagnóstico insertado. ID: $result, UUID: $clientUuid"
             )
 
             result
@@ -626,27 +597,6 @@ class DatabaseManager(context: Context){
         ) > 0
     }
 
-    fun updateImageSyncStatus(
-        imageUuid: String,
-        status: String,
-        serverImageId: Long? = null
-    ) {
-        val values = ContentValues().apply {
-            put("optimized_sync_status", status)
-
-            serverImageId?.let {
-                put("server_image_id", it)
-            }
-        }
-
-        dbHelper.writableDatabase.update(
-            "images_metadata",
-            values,
-            "client_uuid = ?",
-            arrayOf(imageUuid)
-        )
-    }
-
     fun updateDiagnosisServerId(
         diagnosisId: Long,
         serverId: Int
@@ -668,49 +618,6 @@ class DatabaseManager(context: Context){
 
         } catch (e: Exception) {
             false
-        }
-    }
-
-    fun getDiagnosisSyncStatus(id: Long): String? {
-        val db = dbHelper.readableDatabase
-
-        db.rawQuery(
-            "SELECT sync_status FROM diagnoses WHERE id = ?",
-            arrayOf(id.toString())
-        ).use { cursor ->
-            return if (cursor.moveToFirst()) cursor.getString(0) else null
-        }
-    }
-
-    fun getImageSyncStatus(uuid: String): String? {
-        val db = dbHelper.readableDatabase
-
-        db.rawQuery(
-            "SELECT optimized_sync_status FROM images_metadata WHERE client_uuid = ?",
-            arrayOf(uuid)
-        ).use { cursor ->
-            return if (cursor.moveToFirst()) cursor.getString(0) else null
-        }
-    }
-
-    fun getServerDiagnosisId(diagnosisId: Long): Long? {
-        val db = dbHelper.readableDatabase
-
-        val cursor = db.rawQuery(
-            """
-        SELECT server_id
-        FROM diagnoses
-        WHERE id = ?
-        """.trimIndent(),
-            arrayOf(diagnosisId.toString())
-        )
-
-        return cursor.use {
-            if (it.moveToFirst() && !it.isNull(0)) {
-                it.getLong(0)
-            } else {
-                null
-            }
         }
     }
 
@@ -960,9 +867,6 @@ class DatabaseManager(context: Context){
                     putNull("location_accuracy")
                 }
 
-
-
-
                 put("created_by_user_id", createdByUserId)
 
                 put("created_at", currentTime)
@@ -984,11 +888,6 @@ class DatabaseManager(context: Context){
             )
 
             db.setTransactionSuccessful()
-
-            Log.d(
-                "DB_TREE",
-                "Árbol creado: $code | ID: $treeId | UUID: $clientUuid"
-            )
 
             treeId
 
@@ -1123,38 +1022,6 @@ class DatabaseManager(context: Context){
         }
     }
 
-    fun upsertCropField(cropField: CropFieldLocal): Boolean {
-        val db = dbHelper.writableDatabase
-
-        return try {
-            val values = ContentValues().apply {
-                put("id", cropField.id)
-                put("field_code", cropField.fieldCode)
-                put("name", cropField.name)
-                put("department", cropField.department)
-                put("province", cropField.province)
-                put("district", cropField.district)
-                put("crop_common_name", cropField.cropCommonName)
-                put("crop_scientific_name", cropField.cropScientificName)
-                put("crop_variety", cropField.cropVariety)
-                put("created_at", cropField.createdAt)
-                put("updated_at", cropField.updatedAt)
-                put("synced_at", cropField.syncedAt)
-            }
-
-            db.insertWithOnConflict(
-                "crop_fields",
-                null,
-                values,
-                SQLiteDatabase.CONFLICT_REPLACE
-            ) != -1L
-
-        } catch (e: Exception) {
-            Log.e("DB_CROP_FIELD", "Error guardando parcela ${cropField.id}", e)
-            false
-        }
-    }
-
     fun upsertCropFields(cropFields: List<CropFieldLocal>): Boolean {
         val db = dbHelper.writableDatabase
 
@@ -1201,40 +1068,6 @@ class DatabaseManager(context: Context){
         }
     }
 
-    fun getCropFieldById(id: Long): CropFieldLocal? {
-        val db = dbHelper.readableDatabase
-
-        return db.rawQuery(
-            """
-        SELECT *
-        FROM crop_fields
-        WHERE id = ?
-        LIMIT 1
-        """.trimIndent(),
-            arrayOf(id.toString())
-        ).use { cursor ->
-
-            if (!cursor.moveToFirst()) {
-                return@use null
-            }
-
-            CropFieldLocal(
-                id = cursor.getLong(cursor.getColumnIndexOrThrow("id")),
-                fieldCode = cursor.getString(cursor.getColumnIndexOrThrow("field_code")),
-                name = cursor.getString(cursor.getColumnIndexOrThrow("name")),
-                department = cursor.getString(cursor.getColumnIndexOrThrow("department")),
-                province = cursor.getString(cursor.getColumnIndexOrThrow("province")),
-                district = cursor.getString(cursor.getColumnIndexOrThrow("district")),
-                cropCommonName = cursor.getString(cursor.getColumnIndexOrThrow("crop_common_name")),
-                cropScientificName = cursor.getString(cursor.getColumnIndexOrThrow("crop_scientific_name")),
-                cropVariety = cursor.getString(cursor.getColumnIndexOrThrow("crop_variety")),
-                createdAt = cursor.getString(cursor.getColumnIndexOrThrow("created_at")),
-                updatedAt = cursor.getString(cursor.getColumnIndexOrThrow("updated_at")),
-                syncedAt = cursor.getLong(cursor.getColumnIndexOrThrow("synced_at"))
-            )
-        }
-    }
-
     fun getAllCropFields(): List<CropFieldLocal> {
         val db = dbHelper.readableDatabase
         val cropFields = mutableListOf<CropFieldLocal>()
@@ -1269,86 +1102,6 @@ class DatabaseManager(context: Context){
         }
 
         return cropFields
-    }
-
-    fun hasCropFields(): Boolean {
-        val db = dbHelper.readableDatabase
-
-        return db.rawQuery(
-            "SELECT EXISTS(SELECT 1 FROM crop_fields LIMIT 1)",
-            null
-        ).use { cursor ->
-            cursor.moveToFirst() && cursor.getInt(0) == 1
-        }
-    }
-
-    fun deleteCropField(id: Long): Boolean {
-        val db = dbHelper.writableDatabase
-
-        return try {
-            val hasTrees = db.rawQuery(
-                """
-            SELECT EXISTS(
-                SELECT 1
-                FROM trees
-                WHERE crop_field_id = ?
-            )
-            """.trimIndent(),
-                arrayOf(id.toString())
-            ).use { cursor ->
-                cursor.moveToFirst() && cursor.getInt(0) == 1
-            }
-
-            if (hasTrees) {
-                Log.w(
-                    "DB_CROP_FIELD",
-                    "No se puede eliminar la parcela $id: tiene árboles asociados"
-                )
-                return false
-            }
-
-            db.delete(
-                "crop_fields",
-                "id = ?",
-                arrayOf(id.toString())
-            ) > 0
-
-        } catch (e: Exception) {
-            Log.e("DB_CROP_FIELD", "Error eliminando parcela $id", e)
-            false
-        }
-    }
-
-    private fun saveCropField(
-        db: SQLiteDatabase,
-        cropField: CropFieldLocal,
-        syncedAt: Long
-    ) {
-        val values = ContentValues().apply {
-            put("field_code", cropField.fieldCode)
-            put("name", cropField.name)
-            put("department", cropField.department)
-            put("province", cropField.province)
-            put("district", cropField.district)
-            put("crop_common_name", cropField.cropCommonName)
-            put("crop_scientific_name", cropField.cropScientificName)
-            put("crop_variety", cropField.cropVariety)
-            put("created_at", cropField.createdAt)
-            put("updated_at", cropField.updatedAt)
-            put("synced_at", syncedAt)
-        }
-
-        val updated = db.update(
-            "crop_fields",
-            values,
-            "id = ?",
-            arrayOf(cropField.id.toString())
-        )
-
-        if (updated == 0) {
-            values.put("id", cropField.id)
-            db.insertOrThrow("crop_fields", null, values)
-        }
     }
 
     fun getPendingTreesForSync(userId: Long): List<LocalTree> {
@@ -1445,7 +1198,6 @@ class DatabaseManager(context: Context){
 
         return trees
     }
-
 
     fun updateTreeSyncStatus(
         treeId: Long,
@@ -1767,7 +1519,6 @@ class DatabaseManager(context: Context){
 
         return result
     }
-
 
     fun getMonitoringDetail(
         userId: Long,

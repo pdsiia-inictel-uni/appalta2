@@ -5,7 +5,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import pe.inicteluni.appalta2.data.DiagnosisSyncRepository
 
@@ -41,8 +40,8 @@ class DiagnosisSyncViewModel(
             _message.value = "Iniciando sincronización..."
 
             try {
-
-                val result = repository.synchronizePendingDiagnoses(
+                // Primero árboles: el servidor rechaza diagnósticos de árboles que no conoce
+                val result = repository.synchronizeAllPendingData(
                     userId = userId,
                     onProgress = { current, total, message ->
 

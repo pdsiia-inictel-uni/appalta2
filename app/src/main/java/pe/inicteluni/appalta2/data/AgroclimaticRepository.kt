@@ -1,7 +1,5 @@
 package pe.inicteluni.appalta2.data
 
-
-import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -13,7 +11,7 @@ import pe.inicteluni.appalta2.data.models.VisionDiagnosisRequest
 import pe.inicteluni.appalta2.network.RetrofitClient
 import java.io.IOException
 
-class AgroclimaticRepository {
+class AgroclimaticRepository(private val session: SessionTokens) {
 
     private val api = RetrofitClient.agroclimaticStreamApi
 
@@ -21,13 +19,14 @@ class AgroclimaticRepository {
         request: VisionDiagnosisRequest
     ): Flow<AgroclimaticSseEvent> = flow {
 
-        val response = api.generateReportStream(request)
+        val response = session.call { api.generateReportStream(it, request) }
+            ?: throw IOException("Inicia sesión con internet para generar el informe.")
 
         if (!response.isSuccessful) {
-            val errorMessage = response.errorBody()?.string()
-                ?: "Error HTTP ${response.code()}"
-
-            throw IOException(errorMessage)
+            throw IOException(
+                if (response.code() == 401) "Tu sesión expiró. Vuelve a iniciar sesión."
+                else "No se pudo generar el informe (error ${response.code()})."
+            )
         }
 
         val body: ResponseBody = response.body()
@@ -55,7 +54,7 @@ class AgroclimaticRepository {
                                 JsonParser.parseString(jsonText).asJsonObject
                             } catch (e: Exception) {
                                 throw IOException(
-                                    "No se pudo interpretar el evento SSE: $jsonText",
+                                    "No se pudo interpretar el evento SSE",
                                     e
                                 )
                             }

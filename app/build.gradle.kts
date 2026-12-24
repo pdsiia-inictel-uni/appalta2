@@ -7,6 +7,30 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// Variables de entorno en la raíz del proyecto (plantilla: .env.example):
+//   .env             flavor local
+//   .env.production  flavor production y firma del release
+// Prioridad: variable del sistema (CI) > archivo > valor por defecto.
+fun loadEnvFile(name: String) = Properties().apply {
+    rootProject.file(name).takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+
+val localEnv = loadEnvFile(".env")
+val productionEnv = loadEnvFile(".env.production")
+
+fun Properties.value(name: String): String? =
+    (System.getenv(name) ?: getProperty(name))?.trim()?.takeIf { it.isNotEmpty() && "REEMPLAZAR" !in it }
+
+// URL con "/" final (Retrofit la exige); en producción solo HTTPS
+fun Properties.url(name: String, default: String, requireHttps: Boolean = false): String {
+    val url = value(name) ?: default
+    require(url.endsWith("/")) { "$name debe terminar en \"/\": $url" }
+    require(!requireHttps || url.startsWith("https://")) { "$name debe usar https://: $url" }
+    return "\"$url\""
+}
+
+// Sin estas variables el release sale sin firmar.
+val releaseKeystore = productionEnv.value("RELEASE_KEYSTORE_FILE")?.let { rootProject.file(it) }
 
 android {
     namespace = "pe.inicteluni.appalta2"
@@ -22,6 +46,18 @@ android {
 
     }
 
+    signingConfigs {
+        if (releaseKeystore != null) {
+            require(releaseKeystore.exists()) { "RELEASE_KEYSTORE_FILE no existe: $releaseKeystore" }
+            create("release") {
+                storeFile = releaseKeystore
+                storePassword = productionEnv.value("RELEASE_KEYSTORE_PASSWORD")
+                keyAlias = productionEnv.value("RELEASE_KEY_ALIAS")
+                keyPassword = productionEnv.value("RELEASE_KEY_PASSWORD")
+            }
+        }
+    }
+
     // Tres ambientes para la API.
     flavorDimensions += "environment"
 
@@ -32,14 +68,14 @@ android {
             buildConfigField(
                 "String",
                 "API_BASE_URL",
-                "\"http://10.76.45.84:8000/api/\""
+                localEnv.url("API_BASE_URL", "http://10.76.45.84:8000/api/")
             )
 
 
             buildConfigField(
                 "String",
                 "TITILER_BASE_URL",
-                "\"http://10.76.45.84:8001/\""
+                localEnv.url("TITILER_BASE_URL", "http://10.76.45.84:8001/")
             )
 
             applicationIdSuffix = ".local"
@@ -69,21 +105,21 @@ android {
             buildConfigField(
                 "String",
                 "API_BASE_URL",
-                "\"https://proyectos-didt.inictel-uni.edu.pe/api/palta/\""
+                productionEnv.url("API_BASE_URL", "https://proyectos-didt.inictel-uni.edu.pe/api/palta/", requireHttps = true)
             )
 
             buildConfigField(
                 "String",
                 "TITILER_BASE_URL",
-                "\"https://TU-DOMINIO-TITILER.ngrok-free.dev/\""
+                productionEnv.url("TITILER_BASE_URL", "https://proyectos-didt.inictel-uni.edu.pe/api/tiles/", requireHttps = true)
             )
         }
     }
 
     buildTypes {
-        debug {
-        }
         release {
+            signingConfigs.findByName("release")?.let { signingConfig = it }
+            // R8 desactivado hasta probar en dispositivo las reglas de Gson/Retrofit/LiteRT
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

@@ -35,7 +35,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.navigation.navArgument
 import kotlinx.coroutines.delay
 import pe.inicteluni.appalta2.ui.components.AssistantFab
 import pe.inicteluni.appalta2.ui.viewmodels.CropFieldsViewModel
@@ -199,14 +198,12 @@ fun MainScreen(
                 }
             }
 
-
             composable("chatbot") {
                     ChatBotScreen(
                         viewModel = generalChatViewModel,
                         onBackClick = { innerNavController.popBackStack() }
                     )
             }
-
 
             composable("history/{metricId}") { backStackEntry ->
                 val metricId = backStackEntry.arguments?.getString("metricId") ?: "temp"

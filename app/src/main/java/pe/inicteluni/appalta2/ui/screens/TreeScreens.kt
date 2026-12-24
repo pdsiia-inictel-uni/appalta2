@@ -23,7 +23,6 @@ import androidx.compose.ui.viewinterop.AndroidView
 import pe.inicteluni.appalta2.ui.viewmodels.UserViewModel
 import java.util.Locale
 import kotlin.math.*
-import androidx.compose.ui.draw.clip
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.geojson.Point
 import org.maplibre.android.maps.Style
@@ -55,7 +54,6 @@ import androidx.core.content.ContextCompat
 import pe.inicteluni.appalta2.ui.components.TreeReferenceCamera
 import java.io.File
 
-
 data class TreeUi(
     val id: Long,
     val code: String,
@@ -68,33 +66,19 @@ data class ParcelUi(
     val name: String
 )
 
-/*
-private val demoTrees = listOf(
-    TreeUi(1, "ARB-001-A83F", "Parcela Norte", 8.0),
-    TreeUi(2, "ARB-003-A83F", "Parcela Norte", 15.0),
-    TreeUi(3, "ARB-004-A83F", "Parcela Sur", 25.0),
-    TreeUi(4, "ARB-005-A83F", "Parcela Sur", null)
-)
-*/
-
 private val demoParcels = listOf(
     ParcelUi(1, "Parcela Norte"),
     ParcelUi(2, "Parcela Sur")
 )
 
-
-
 object TreeColors {
     val Background = Color(0xFFFFF5FA)
     val Primary = Color(0xFF07983D)
-    val PrimaryDark = Color(0xFF087D35)
     val PrimaryLight = Color(0xFFE5F5E8)
     val Card = Color.White
     val Text = Color(0xFF202124)
     val SecondaryText = Color(0xFF777777)
     val Border = Color(0xFFE8DDE4)
-    val Orange = Color(0xFFE66B19)
-    val OrangeLight = Color(0xFFFFF0E4)
 }
 
 @Composable
@@ -267,7 +251,6 @@ fun AssignTreeScreen(
     } else {
         parcelTrees
     }
-
 
     LaunchedEffect(Unit) {
         if (uiState.cropFields.isEmpty() && !uiState.isLoading) {
@@ -1296,23 +1279,6 @@ fun CreateTreeScreen(
                 )
             }
         }
-    }
-}
-
-private fun decodeReferenceThumbnail(
-    path: String
-): android.graphics.Bitmap? {
-
-    return try {
-        val options = BitmapFactory.Options().apply {
-            inSampleSize = 4
-        }
-
-        BitmapFactory.decodeFile(path, options)
-
-    } catch (e: Exception) {
-        Log.e("TREE_REFERENCE", "Error cargando miniatura", e)
-        null
     }
 }
 

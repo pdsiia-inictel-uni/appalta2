@@ -35,25 +35,15 @@ sealed class ChatStreamEvent {
 
 class ChatRepository(
     private val aiApi: AgriSenseApi,
-    private val api: ApiService,
-    private val prefs: SharedPrefManager
+    api: ApiService,
+    prefs: SharedPrefManager
 ) {
     private val gson = Gson()
+    private val session = SessionTokens(api, prefs)
 
     fun ask(question: String, sessionId: String, stationCode: String? = null): Flow<ChatStreamEvent> = flow {
         val request = ChatRequest(question = question, session_id = sessionId)
-        var response: Response<ResponseBody>? = null
-        if (stationCode!= null) {
-            response = send( request, stationCode)
-            if (response?.code() == 401 && refreshToken()) {
-                response = send(request, stationCode)
-            }
-        }else {
-             response = send(request)
-            if (response?.code() == 401 && refreshToken()) {
-                response = send(request)
-            }
-        }
+        val response = send(request, stationCode)
 
         when {
             response == null || response.code() == 401 ->
@@ -91,36 +81,7 @@ class ChatRepository(
             synced_records = syncedRecords
         )
 
-
-        // 1. Mostrar el JSON que se enviará
-        Log.d("GeneralChatViewModel", """
-        ========== REQUEST ==========
-        question: ${request.question}
-        session_id: ${request.session_id}
-        action_id: ${request.action_id}
-        sync_status: ${request.sync_status}
-        synced_records: ${request.synced_records}
-        ============================
-    """.trimIndent())
-
-        var response = send(request)
-
-        if (response?.code() == 401 && refreshToken()) {
-            response = send(request)
-        }
-
-        if (response != null) {
-            Log.d("GeneralChatViewModel", """
-            ========== RESPONSE ==========
-            HTTP CODE: ${response.code()}
-            SUCCESSFUL: ${response.isSuccessful}
-            ERROR BODY: ${response.errorBody()?.string()}
-            =============================
-        """.trimIndent())
-        } else {
-            Log.e("GeneralChatViewModel", "Response es null")
-        }
-
+        val response = send(request)
 
         when {
             response == null || response.code() == 401 ->
@@ -138,10 +99,7 @@ class ChatRepository(
 
     // Lista de consultas rápidas de la estación (panel ⚡ del chat)
     suspend fun commands(stationCode: String): Result<QuickCommandsResponse> = try {
-        var response = prefs.getAccessToken()?.let { aiApi.commands("Bearer $it", stationCode) }
-        if (response?.code() == 401 && refreshToken()) {
-            response = prefs.getAccessToken()?.let { aiApi.commands("Bearer $it", stationCode) }
-        }
+        val response = session.call { aiApi.commands(it, stationCode) }
         val body = response?.body()
         if (response != null && response.isSuccessful && body != null) Result.success(body)
         else Result.failure(IllegalStateException("No se pudo cargar la lista de comandos."))
@@ -149,27 +107,11 @@ class ChatRepository(
         Result.failure(e)
     }
 
-    private suspend fun send(request: ChatRequest, stationCode: String? = null,): Response<ResponseBody>? {
-        val token = prefs.getAccessToken() ?: return null
-        if (stationCode != null)
-            return aiApi.chatStream("Bearer $token", stationCode, request)
-        else
-            return aiApi.chatbotStream("Bearer $token", request)
-    }
-
-    private suspend fun refreshToken(): Boolean {
-        val refresh = prefs.getRefreshToken() ?: return false
-        return try {
-            val resp = api.refresh(refresh)
-            val body = resp.body()
-            if (resp.isSuccessful && body != null) {
-                prefs.saveTokens(body.access_token, body.refresh_token)
-                true
-            } else false
-        } catch (e: Exception) {
-            false
+    private suspend fun send(request: ChatRequest, stationCode: String? = null): Response<ResponseBody>? =
+        session.call { authorization ->
+            if (stationCode != null) aiApi.chatStream(authorization, stationCode, request)
+            else aiApi.chatbotStream(authorization, request)
         }
-    }
 
     // Formato Server-Sent Events: líneas "event: x" y "data: {json}" separadas por una línea vacía
     private suspend fun FlowCollector<ChatStreamEvent>.readEvents(body: ResponseBody) {
@@ -182,10 +124,6 @@ class ChatRepository(
                     line.startsWith("event:") -> event = line.removePrefix("event:").trim()
                     line.startsWith("data:") -> data.append(line.removePrefix("data:").trim())
                     line.isEmpty() && event.isNotEmpty() -> {
-                        Log.d(
-                            "GeneralChatViewModel",
-                            "EVENT: $event | DATA: ${data}"
-                        )
 
                         toEvent(event, data.toString())?.let { emit(it) }
                         event = ""

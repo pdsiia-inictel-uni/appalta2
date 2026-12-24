@@ -1,6 +1,5 @@
 package pe.inicteluni.appalta2.ui.viewmodels
 
-
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -17,15 +16,6 @@ import java.util.UUID
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.filterNotNull
 
-/*data class ChatMessage(
-    val id: Long,
-    val fromUser: Boolean,
-    val text: String,
-    val isError: Boolean = false,
-    // Respuestas sugeridas que se muestran como botones bajo la respuesta (p. ej. "Suelo")
-    val quickReplies: List<String> = emptyList()
-)*/
-
 data class GeneralChatUiState(
     val started: Boolean = false,
     val stationCode: String? = "",
@@ -41,7 +31,6 @@ data class GeneralChatUiState(
     val commandsError: String? = null
 )
 
-
 class GeneralChatViewModel(
     private val repository: ChatRepository,
     private val syncRepository: DiagnosisSyncRepository,
@@ -50,7 +39,6 @@ class GeneralChatViewModel(
 
     private val _state = MutableStateFlow(GeneralChatUiState())
     val state = _state.asStateFlow()
-
 
     private var sessionId = newSessionId()
     private var nextId = 0L
@@ -133,17 +121,6 @@ class GeneralChatViewModel(
                         updateAnswer(answerId) { it.copy(text = "") }
 
                     is ChatStreamEvent.Done -> {
-                        Log.i(
-                            "GeneralChatViewModel",
-                            """
-                            ===== CHAT EVENT DONE =====
-                            answer: ${event.answer}
-                            quickReplies: ${event.quickReplies}
-                            actionRequired: ${event.actionRequired}
-                            actionId: ${event.actionId}
-                            ===========================
-                            """.trimIndent()
-                                            )
                         if (event.actionRequired == "SYNC_DIAGNOSES" &&
                             event.actionId != null
                         ) {
@@ -206,18 +183,6 @@ class GeneralChatViewModel(
                 .filterNotNull()
                 .first()
                 ?: throw IllegalStateException("No hay un usuario autenticado.")
-
-
-            Log.i(
-                "GeneralChatViewModel",
-                """
-                            ===== SINCRONIZANDO =====
-                            userId: ${user.id}
-                            answerId: ${answerId}
-                            actionId: ${actionId}
-                            ===========================
-                            """.trimIndent()
-            )
 
             // Ejecuta árboles y luego diagnósticos.
             val summary = syncRepository.synchronizeAllPendingData(

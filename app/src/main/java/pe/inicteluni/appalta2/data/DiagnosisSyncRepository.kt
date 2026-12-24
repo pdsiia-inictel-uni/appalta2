@@ -1,6 +1,5 @@
 package pe.inicteluni.appalta2.data
 
-
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -24,34 +23,19 @@ data class SyncSummary(
 
 class DiagnosisSyncRepository(
     private val dbManager: DatabaseManager,
-    private val prefs: SharedPrefManager,
+    prefs: SharedPrefManager,
     private val api: ApiService
 ) {
+    private val session = SessionTokens(api, prefs)
 
     companion object {
         private const val TAG = "DIAGNOSIS_SYNC"
         private const val BATCH_SIZE = 5
+        private const val NO_SESSION = "No existe una sesión activa. Inicia sesión nuevamente."
+        private val SYNCED_STATUSES = setOf("DATA_SYNCED", "SYNCED")
     }
 
-    // =========================================================
-    // AUTENTICACIÓN
-    // =========================================================
-
-    private fun authorization(): String {
-        val token = prefs.getAccessToken()
-
-        if (token.isNullOrBlank()) {
-            throw IllegalStateException(
-                "No existe una sesión activa. Inicia sesión nuevamente."
-            )
-        }
-
-        return "Bearer $token"
-    }
-
-    // =========================================================
-    // SINCRONIZACIÓN COMPLETA
-    // =========================================================
+    // Sincronización completa
 
     suspend fun synchronizeAllPendingData(
         userId: Long,
@@ -62,16 +46,6 @@ class DiagnosisSyncRepository(
         val treeSummary = synchronizePendingTrees(
             userId = userId,
             onProgress = onProgress
-        )
-        Log.i(
-            "GeneralChatViewModel",
-            """
-                            ===== SINCRONIZANDO ARBOLES=====
-                            total: ${treeSummary.total}
-                            synced: ${treeSummary.synced}
-                            failed: ${treeSummary.failed}
-                            ===========================
-                            """.trimIndent()
         )
 
         // Si existen árboles pendientes que fallaron,
@@ -108,9 +82,7 @@ class DiagnosisSyncRepository(
         )
     }
 
-    // =========================================================
-    // SINCRONIZAR ÁRBOLES
-    // =========================================================
+    // Sincronizar árboles
 
     suspend fun synchronizePendingTrees(
         userId: Long,
@@ -118,15 +90,6 @@ class DiagnosisSyncRepository(
     ): SyncSummary = withContext(Dispatchers.IO) {
 
         val pending = dbManager.getPendingTreesForSync(userId)
-
-        Log.i(
-            "GeneralChatViewModel",
-            """
-                            ===== SINCRONIZANDO ARBOLES=====
-                            Sin Pendientes: ${pending.isEmpty()}
-                            ===========================
-                            """.trimIndent()
-        )
 
         if (pending.isEmpty()) {
             return@withContext SyncSummary(
@@ -141,16 +104,6 @@ class DiagnosisSyncRepository(
         var failedCount = 0
 
         val batches = pending.chunked(BATCH_SIZE)
-
-        Log.i(
-            "GeneralChatViewModel",
-            """
-                            ===== SINCRONIZANDO ARBOLES=====
-                            batches: ${batches.size}
-                            ===========================
-                            """.trimIndent()
-        )
-
 
         batches.forEachIndexed { batchIndex, batch ->
 
@@ -173,10 +126,8 @@ class DiagnosisSyncRepository(
                     }
                 )
 
-                val response = api.syncTreesMetadata(
-                    authorization(),
-                    request
-                )
+                val response = session.call { api.syncTreesMetadata(it, request) }
+                    ?: throw IllegalStateException(NO_SESSION)
 
                 if (!response.isSuccessful) {
                     throw Exception(
@@ -206,7 +157,7 @@ class DiagnosisSyncRepository(
                     }
 
                     if (
-                        item.sync_status == "DATA_SYNCED" &&
+                        item.sync_status in SYNCED_STATUSES &&
                         item.id_tree != null
                     ) {
 
@@ -289,9 +240,7 @@ class DiagnosisSyncRepository(
         )
     }
 
-    // =========================================================
-    // SINCRONIZAR DIAGNÓSTICOS
-    // =========================================================
+    // Sincronizar diagnósticos
 
     suspend fun synchronizePendingDiagnoses(
         userId: Long,
@@ -309,20 +258,10 @@ class DiagnosisSyncRepository(
             )
         }
 
-
         var syncedCount = 0
         var failedCount = 0
 
         val batches = pending.chunked(BATCH_SIZE)
-
-        Log.i(
-            "GeneralChatViewModel",
-            """
-                            ===== SINCRONIZANDO ARBOLES=====
-                            batches: ${batches.size}
-                            ===========================
-                            """.trimIndent()
-        )
 
         batches.forEachIndexed { batchIndex, batch ->
 
@@ -356,10 +295,8 @@ class DiagnosisSyncRepository(
                     }
                 )
 
-                val response = api.syncDiagnosisMetadata(
-                    authorization(),
-                    request
-                )
+                val response = session.call { api.syncDiagnosisMetadata(it, request) }
+                    ?: throw IllegalStateException(NO_SESSION)
 
                 if (!response.isSuccessful) {
                     throw Exception(
@@ -389,7 +326,7 @@ class DiagnosisSyncRepository(
                     }
 
                     if (
-                        item.sync_status == "DATA_SYNCED" &&
+                        item.sync_status in SYNCED_STATUSES &&
                         item.id_diagnosis != null
                     ) {
 
@@ -472,9 +409,7 @@ class DiagnosisSyncRepository(
         )
     }
 
-    // =========================================================
-    // FECHAS
-    // =========================================================
+    // Fechas
 
     private fun toIsoDate(timestamp: Long): String {
 

@@ -2,7 +2,6 @@ package pe.inicteluni.appalta2.data
 
 import android.content.Context
 import android.net.NetworkCapabilities
-import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -39,7 +38,6 @@ internal fun apiErrorMessage(errorBody: String?): String? {
 // El backend guarda y compara los correos en minúsculas
 internal fun normalizeEmail(email: String) = email.trim().lowercase()
 
-// funciona como un enum pero mas dinamico y usa herencia
 sealed class SessionResult {
     object Authenticated : SessionResult()
     object Unauthenticated : SessionResult()
@@ -96,10 +94,6 @@ class AuthRepository(
                 Result.success(LoginResponseLocal.Remote(normalizedEmail, body.user_info.firstname))
             } else {
                 val errorBody = resp.errorBody()?.string()
-                Log.e("LOGIN_DEBUG", "HTTP Code: ${resp.code()}")
-                Log.e("LOGIN_DEBUG", "Error body: $errorBody")
-                Log.e("LOGIN_DEBUG", "Message: ${resp.message()}")
-                Log.e("LOGIN_DEBUG", "URL: ${resp.raw().request.url}")
                 Result.failure(Exception(when (resp.code()) {
                     401 -> "INVALID_CREDENTIALS"
                     403 -> if (errorBody?.contains("Correo no verificado") == true) "UNVERIFIED"

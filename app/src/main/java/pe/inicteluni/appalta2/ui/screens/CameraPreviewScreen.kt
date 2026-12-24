@@ -87,14 +87,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import kotlinx.coroutines.withTimeoutOrNull
 import pe.inicteluni.appalta2.ml.LeafMTDamageClassifier
 import pe.inicteluni.appalta2.ui.components.ScanningOverlay
 import pe.inicteluni.appalta2.ui.viewmodels.UserViewModel
 import java.io.File
 import java.io.FileOutputStream
 import java.util.UUID
-
 
 @Composable
 fun CameraPreviewScreen(
@@ -155,10 +153,9 @@ fun CameraPreviewScreen(
 
     // Permisos segun la version de Andriod
     val requiredPermissions = remember {
-        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU){
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q){
             arrayOf(
                 Manifest.permission.CAMERA,
-                Manifest.permission.READ_MEDIA_IMAGES,
                 Manifest.permission.ACCESS_FINE_LOCATION,
                 Manifest.permission.ACCESS_COARSE_LOCATION
             )
@@ -179,9 +176,7 @@ fun CameraPreviewScreen(
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
-        if (permissions.all { it.value}){
-            Log.d("Permision", "Permisos concedidos")
-        }else{
+        if (!permissions.all { it.value }) {
 
             val cameraGranted =
                 permissions[Manifest.permission.CAMERA] == true
@@ -192,7 +187,6 @@ fun CameraPreviewScreen(
             val coarseLocationGranted =
                 permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true
 
-            Log.d("Permision", "Permisos Denegados")
             Toast.makeText(context, "Se requieren permisos de camara para accader a esta funcion", Toast.LENGTH_SHORT).show()
             val permanentlyDenied = permissions.any{(perm, granted) ->
                 !granted && !ActivityCompat.shouldShowRequestPermissionRationale(context, perm)
@@ -331,7 +325,6 @@ fun CameraPreviewScreen(
 
         } catch (e: Exception) {
 
-            e.printStackTrace()
             null
         }
     }
@@ -381,17 +374,8 @@ fun CameraPreviewScreen(
                         imageLocationManager.getExifLocation(uri)
                     }
 
-                Log.d(
-                    "ImageLocation",
-                    "Latitud: ${imageLocation?.latitude}, " +
-                            "Longitud: ${imageLocation?.longitude}, " +
-                            "Origen: ${imageLocation?.source}"
-                )
-
                 // 5. GUARDAR EN BD (la imagen se copia al almacenamiento interno de la app)
                 val current_date = System.currentTimeMillis()
-
-                //val permanentUriString = copyImageToInternalStorage(context, uri) ?: uri.toString()
 
                 // 1. Guardar imagen original
                 val originalPath = copyImageToInternalStorage(context, uri)
@@ -402,8 +386,6 @@ fun CameraPreviewScreen(
                     context = context,
                     bitmap = bitmap
                 ) ?: throw Exception("No se pudo generar la imagen optimizada")
-
-
 
                 // 3. Insertar imagen en SQLite
                 val idImage = dbManager.insertImage(
@@ -431,8 +413,6 @@ fun CameraPreviewScreen(
                 if (idDiagnosis == -1L) {
                     throw Exception("Error guardando diagnóstico en SQLite")
                 }
-
-
 
                 resultado.states.forEach { (predId, predScore) ->
 
@@ -519,7 +499,6 @@ fun CameraPreviewScreen(
             }
         }
     }
-
 
     fun capturePhoto() {
         if (isCapturing || isProcessing) return
@@ -674,17 +653,6 @@ fun CameraPreviewScreen(
                         imageLocationManager.getExifLocation(uri)
                     }
 
-                    Log.d(
-                        "GalleryLocation",
-                        """
-                    Imagen seleccionada:
-                    Latitud: ${exifLocation?.latitude}
-                    Longitud: ${exifLocation?.longitude}
-                    Precisión: ${exifLocation?.accuracy}
-                    Origen: ${exifLocation?.source}
-                    """.trimIndent()
-                    )
-
                     // Procesar imagen utilizando la ubicación EXIF
                     processAndAnalyzeImage(
                         bitmap = bitmap,
@@ -707,17 +675,6 @@ fun CameraPreviewScreen(
         }
     }
 
-//    val galleryLauncher = rememberLauncherForActivityResult(
-//        ActivityResultContracts.GetContent()
-//    ) { uri: Uri? ->
-//        if (uri != null) {
-//            try {
-//                processAndAnalyzeImage(decodeBitmap(context.contentResolver, uri), uri)
-//            } catch (e: Exception) {
-//                Toast.makeText(context, "Error al cargar imagen: ${e.message}", Toast.LENGTH_SHORT).show()
-//            }
-//        }
-//    }
     Box(modifier = Modifier.fillMaxWidth()){
         Column(
             modifier = Modifier.fillMaxSize()
@@ -758,8 +715,6 @@ fun CameraPreviewScreen(
                         .matchParentSize()
 
                 )
-
-
 
                 if (showLocationDialog) {
                     val accuracy = pendingLocation?.accuracy
@@ -888,7 +843,6 @@ fun CameraPreviewScreen(
                     )
                 }
 
-
                 if (isRefiningLocation) {
                     Box(
                         modifier = Modifier
@@ -1008,7 +962,6 @@ fun CameraPreviewScreen(
                     )
                 }
 
-
             }
         }
         // CAPA 4: Escáner (se muestra encima de todo mientras se procesa)
@@ -1041,4 +994,3 @@ private suspend fun copyImageToInternalStorage(context: Context, uri: Uri): Stri
         null
     }
 }
-

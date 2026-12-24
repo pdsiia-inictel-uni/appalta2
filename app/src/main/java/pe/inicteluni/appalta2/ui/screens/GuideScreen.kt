@@ -22,7 +22,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Done
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -36,13 +35,11 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color.Companion.White
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import pe.inicteluni.appalta2.R
 
 @Composable
@@ -163,7 +160,6 @@ fun SectionCard(
             )
         }
 
-
         Text(description,
             fontSize = 13.sp,
             color = Color.Gray,
@@ -205,7 +201,6 @@ fun SampleCard(
                 contentScale = ContentScale.Fit,
                 modifier = Modifier.size(80.dp)
             )
-
 
         // Badge en la esquina inferior derecha
         if (status != Status.NONE) {
@@ -296,8 +291,4 @@ fun InfoCard(
         }
     }
 
-
 }
-
-
-

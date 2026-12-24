@@ -1,17 +1,13 @@
 package pe.inicteluni.appalta2.network
 
-import okhttp3.MultipartBody
 import pe.inicteluni.appalta2.data.models.DetectedLeafConditionSyncItem
 import pe.inicteluni.appalta2.data.models.DiagnosisSyncRequest
 import pe.inicteluni.appalta2.data.models.DiagnosisSyncResponse
-import pe.inicteluni.appalta2.data.models.OptimizedImageBatchResponse
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header
-import retrofit2.http.Multipart
 import retrofit2.http.POST
-import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
 import kotlin.math.roundToInt
@@ -103,7 +99,6 @@ data class SensorMeasurementHistoryResponse(
     val measurements: List<SensorMeasurementHistoryItem>
 )
 
-
 data class TreesSyncRequest(
     val trees: List<TreeSyncItem>
 )
@@ -155,8 +150,6 @@ data class ImageMetadataSyncItem(
     val location_accuracy: Double?
 )
 
-
-
 interface ApiService {
     @POST("v1/user/register")
     suspend fun register(@Body request: RegisterRequest): Response<Unit>
@@ -202,10 +195,4 @@ interface ApiService {
         @Body request: TreesSyncRequest
     ): Response<TreesSyncResponse>
 
-    @Multipart
-    @POST("v1/images/optimized/batch")
-    suspend fun uploadOptimizedImages(
-        @Header("Authorization") token: String,
-        @Part files: List<MultipartBody.Part>
-    ): Response<OptimizedImageBatchResponse>
 }

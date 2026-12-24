@@ -51,7 +51,6 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -62,34 +61,11 @@ import pe.inicteluni.appalta2.data.db.DatabaseManager
 import pe.inicteluni.appalta2.data.db.LeafConditionUI
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
-import androidx.compose.material3.MaterialTheme
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import pe.inicteluni.appalta2.data.mappers.buildAgroclimaticRequest
-import pe.inicteluni.appalta2.ui.viewmodels.AgroclimaticViewModel
 import kotlin.math.roundToInt
-import androidx.compose.material3.Card
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.DisposableEffect
-import pe.inicteluni.appalta2.ui.components.AgroclimaticReportContent
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-
-private fun logLongMessage(
-    tag: String,
-    message: String
-) {
-    val chunkSize = 3000
-
-    message.chunked(chunkSize).forEachIndexed { index, chunk ->
-        android.util.Log.d(
-            tag,
-            "Bloque ${index + 1}: $chunk"
-        )
-    }
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -109,16 +85,7 @@ fun PhotoPreviewScreen(uri: String, id_diagnosis: Long, navController: NavContro
 
     val imageUri = remember(uri) { Uri.parse(Uri.decode(uri)) }
 
-
-    val agroViewModel: AgroclimaticViewModel = viewModel()
     val lifecycleOwner = LocalLifecycleOwner.current
-
-    val isLoading by agroViewModel.isLoading.collectAsStateWithLifecycle()
-    val events by agroViewModel.events.collectAsStateWithLifecycle()
-    val error by agroViewModel.error.collectAsStateWithLifecycle()
-    val report by agroViewModel.report.collectAsStateWithLifecycle()
-    // val diagnoses_class = remember { mutableStateListOf<DiagnoseClass>() }
-    // val imageUri = remember(uri) { Uri.parse(uri) }
 
     LaunchedEffect(id_diagnosis) {
         val tree = dbManager.getTreeAssociatedWithDiagnosis(id_diagnosis)
@@ -135,8 +102,6 @@ fun PhotoPreviewScreen(uri: String, id_diagnosis: Long, navController: NavContro
     LaunchedEffect(Unit) {
         detectedSymptoms.clear()
 
-        // NOTA: Aquí llamas a la función de tu dbManager que hace el JOIN
-        // (Te dejo el código SQL de esta función más abajo)
         val sintomasDesdeBD = dbManager.getConditionsByDiagnosis(id_diagnosis)
         detectedSymptoms.addAll(sintomasDesdeBD)
 
@@ -145,10 +110,7 @@ fun PhotoPreviewScreen(uri: String, id_diagnosis: Long, navController: NavContro
             selectedSymptom = sintomasDesdeBD.first()
         }
 
-        //diagnoses_class.clear()
-        //diagnoses_class.addAll(dbManager.getAllDiagnoseClass())
     }
-
 
     DisposableEffect(lifecycleOwner, id_diagnosis) {
 
@@ -176,8 +138,6 @@ fun PhotoPreviewScreen(uri: String, id_diagnosis: Long, navController: NavContro
             lifecycleOwner.lifecycle.removeObserver(observer)
         }
     }
-    //val index_id = diagnoses_class.indexOfFirst { it.idModelClass == model_class_id }
-    //val diagnose_cls = diagnoses_class.getOrNull(index_id)
 
     Column(
         modifier = Modifier
@@ -410,9 +370,7 @@ fun PhotoPreviewScreen(uri: String, id_diagnosis: Long, navController: NavContro
 
                     Spacer(modifier = Modifier.height(32.dp))
 
-
                 }
-
 
                 TreeAssociationCard(
                     selectedTree = selectedTree,
@@ -423,136 +381,6 @@ fun PhotoPreviewScreen(uri: String, id_diagnosis: Long, navController: NavContro
 
                 Spacer(Modifier.height(24.dp))
 
-                /*HorizontalDivider(
-                    color = Color(0xFFEEEEEE),
-                    thickness = 1.dp
-                )
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Info,
-                            contentDescription = null,
-                            tint = Color(0xFF2E7D32),
-                            modifier = Modifier.size(20.dp)
-                        )
-
-                        Spacer(modifier = Modifier.width(8.dp))
-
-                        Text(
-                            text = "Análisis agrometeorológico",
-                            fontSize = 17.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.Black
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Text(
-                        text = "Complementa el diagnóstico con información " +
-                                "climática y evidencia científica de tu cultivo.",
-                        fontSize = 14.sp,
-                        color = Color.DarkGray,
-                        lineHeight = 21.sp
-                    )
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    androidx.compose.material3.Button(
-                        onClick = {
-                            val request = buildAgroclimaticRequest(
-                                diagnosisId = id_diagnosis,
-                                symptoms = detectedSymptoms.toList()
-                            )
-                            // Temporalmente mostramos la solicitud en Logcat
-                            android.util.Log.d(
-                                "AGROCLIMATIC_REQUEST",
-                                request.toString()
-                            )
-
-                            agroViewModel.generateReport(request)
-
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        enabled = !isLoading
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Info,
-                            contentDescription = null
-                        )
-
-                        Spacer(modifier = Modifier.width(8.dp))
-
-                        Text(
-                            text = if (isLoading) {
-                                "Generando análisis..."
-                            } else {
-                                "Generar análisis agrometeorológico"
-                            }
-                        )
-                    }
-
-                    report?.let { result ->
-
-                        Spacer(modifier = Modifier.height(20.dp))
-
-                        AgroclimaticReportContent(
-                            report = result
-                        )
-                    }
-
-
-                    if (isLoading) {
-                        Text("Recibiendo análisis de FastAPI...")
-                    }
-
-                    Text("Eventos recibidos: ${events.size}")
-
-                    events.forEach { event ->
-
-                        if (event.event == "report_completed") {
-                            logLongMessage(
-                                "AGROCLIMATIC_REPORT",
-                                event.data.toString()
-                            )
-                        } else {
-                            android.util.Log.d(
-                                "AGROCLIMATIC_SSE",
-                                "Evento: ${event.event} | Datos: ${event.data}"
-                            )
-                        }
-
-                        Text(
-                            text = "Evento: ${event.event}"
-                        )
-
-                        if (event.event == "section") {
-                            Text(
-                                text = "Sección: ${
-                                    event.data.get("section")?.asString
-                                }"
-                            )
-                        }
-                    }
-
-                    error?.let {
-                        Text(
-                            text = "Error: $it",
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))*/
             }
         }
     }

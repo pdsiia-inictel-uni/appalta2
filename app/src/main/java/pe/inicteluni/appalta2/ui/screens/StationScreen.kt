@@ -13,8 +13,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.rounded.AccountBox
-import androidx.compose.material.icons.rounded.AccountCircle
 
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -102,7 +100,6 @@ fun StationSelectionScreen(modifier: Modifier = Modifier,
                 }
             }
         }
-
 
         Spacer(modifier = Modifier.height(8.dp))
 

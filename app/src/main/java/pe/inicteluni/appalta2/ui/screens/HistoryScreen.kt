@@ -19,13 +19,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccessTime
-import androidx.compose.material.icons.filled.AddReaction
-import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -37,7 +33,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,11 +49,9 @@ import pe.inicteluni.appalta2.R
 import pe.inicteluni.appalta2.data.db.DatabaseManager
 import pe.inicteluni.appalta2.data.models.Diagnostico
 import pe.inicteluni.appalta2.data.models.SyncStatus
-import pe.inicteluni.appalta2.data.models.User
 import pe.inicteluni.appalta2.ui.viewmodels.DiagnosisSyncViewModel
 import pe.inicteluni.appalta2.ui.viewmodels.UserViewModel
 import pe.inicteluni.appalta2.utils.DateUtils
-
 
 data class Quadruple<A, B, C, D>(
     val first: A,
@@ -79,13 +72,11 @@ fun HistoryScreen(
     val user by userViewModel.user.collectAsState()
     val user_id = user?.id?: -1
 
-
     val isSyncing by syncViewModel.isSyncing.collectAsState()
     val progress by syncViewModel.progress.collectAsState()
     val total by syncViewModel.total.collectAsState()
     val syncMessage by syncViewModel.message.collectAsState()
     val syncError by syncViewModel.error.collectAsState()
-
 
     LaunchedEffect(Unit) {
         diagnoses.clear()
@@ -124,7 +115,6 @@ fun HistoryScreen(
     fun goToPreviewDiagnose(diagnose: Diagnostico){
         val savedUri = diagnose.image_path
         val id_diagnostico = diagnose.id
-        //val id_model_class = diagnose.id_model_class
         val encodedUri = Uri.encode(savedUri.toString())
         //Toast.makeText(context, "id_model=$id_model_class", Toast.LENGTH_SHORT).show()
         navController.navigate("photoPreview/$encodedUri/$id_diagnostico")
@@ -227,7 +217,6 @@ fun HistoryScreen(
 
 }
 
-
 @Composable
 fun SyncStatusLabel(status: SyncStatus) {
 
@@ -328,9 +317,6 @@ fun DiagnosticoItem(diagnostico: Diagnostico,
 
             Spacer(modifier = Modifier.height(5.dp))
 
-            /*SyncStatusLabel(
-                status = diagnostico.sync_status
-            )*/
         }
 
         Checkbox(
@@ -339,4 +325,3 @@ fun DiagnosticoItem(diagnostico: Diagnostico,
         )
     }
 }
-

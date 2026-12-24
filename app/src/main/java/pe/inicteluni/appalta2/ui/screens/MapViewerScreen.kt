@@ -22,7 +22,6 @@ import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.maplibre.android.MapLibre
-import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.geometry.LatLngBounds
@@ -53,7 +52,6 @@ import pe.inicteluni.appalta2.BuildConfig
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -66,7 +64,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
@@ -94,7 +91,6 @@ private fun LayerSwitch(
         )
     }
 }
-
 
 @Composable
 private fun NdviRangeCard(
@@ -230,7 +226,6 @@ private fun NdviLegend() {
         )
     }
 }
-
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -487,10 +482,6 @@ private fun applyNdviFilters(
         highlightSelectedTree(map, selectedTreeId)
     }
 
-    Log.d(
-        TAG,
-        "Filtros NDVI aplicados: óptimo=$showOptimal, moderado=$showModerate, bajo=$showLow, visible=$visible"
-    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -524,7 +515,6 @@ fun MapViewerScreen(
     var treesLayerReady by remember {
         mutableStateOf(false)
     }
-
 
     var showLayersPanel by remember {
         mutableStateOf(false)
@@ -565,7 +555,6 @@ fun MapViewerScreen(
         cogAdded = false
 
         try {
-            Log.d(TAG, "Solicitando TileJSON para vuelo: $storageId")
 
             val response = withContext(Dispatchers.IO) {
                 RetrofitClient.mapsApi.getRgbTileJson(storageId)
@@ -578,8 +567,6 @@ fun MapViewerScreen(
             tileJson = response.body()
                 ?: throw Exception("TileJSON vacío")
 
-            Log.d(TAG, "TileJSON recibido correctamente")
-            Log.d(TAG, "Tiles: ${tileJson?.tiles}")
         } catch (e: Exception) {
             Log.e(TAG, "Error obteniendo TileJSON", e)
         }
@@ -591,7 +578,6 @@ fun MapViewerScreen(
         isLoadingNdviSummary = true
 
         try {
-            Log.d(TAG, "Solicitando resumen NDVI: $storageId")
 
             val response = withContext(Dispatchers.IO) {
                 RetrofitClient.mapsApi.getTreesNdviSummary(storageId)
@@ -601,11 +587,6 @@ fun MapViewerScreen(
 
                 ndviSummary = response.body()
                     ?: throw Exception("Resumen NDVI vacío")
-
-                Log.d(
-                    TAG,
-                    "Resumen NDVI recibido: ${ndviSummary?.total_trees} árboles"
-                )
 
             } else {
                 throw Exception(
@@ -666,11 +647,6 @@ fun MapViewerScreen(
 
                         highlightSelectedTree(map, treeInfo.treeId)
 
-                        Log.d(
-                            TAG,
-                            "Árbol seleccionado: $treeId, NDVI: $avgNdvi"
-                        )
-
                     } catch (e: Exception) {
                         Log.e(TAG, "Error leyendo propiedades del árbol", e)
                         selectedTree = null
@@ -695,34 +671,6 @@ fun MapViewerScreen(
 
     // Agregar el COG cuando estén disponibles el mapa,
     // el estilo base y el TileJSON.
-//    LaunchedEffect(tileJson, baseStyleReady, mapLibreMap) {
-//        val map = mapLibreMap ?: return@LaunchedEffect
-//        val tiles = tileJson ?: return@LaunchedEffect
-//
-//        if (!baseStyleReady || cogAdded) {
-//            return@LaunchedEffect
-//        }
-//
-//        try {
-//            // Posicionar el mapa donde se encuentra el mosaico.
-//            moveCameraToMosaic(map, tiles)
-//
-//            // Agregar el mosaico RGB.
-//            addCogRasterLayer(
-//                map = map,
-//                tileData = tiles,
-//                titilerBaseUrl = GeoMapConfig.TITILER_BASE_URL
-//            )
-//
-//            cogAdded = true
-//
-//            Log.d(TAG, "Mosaico RGB agregado correctamente")
-//
-//        } catch (e: Exception) {
-//            Log.e(TAG, "Error agregando la capa COG", e)
-//        }
-//    }
-//
 
     LaunchedEffect(tileJson, baseStyleReady, mapLibreMap) {
 
@@ -749,16 +697,9 @@ fun MapViewerScreen(
                 storageId = storageId
             )
 
-//            addTreesNdviLayer(
-//                map = map,
-//                storageId = storageId
-//            )
-
             treesLayerReady = true
 
             cogAdded = true
-
-            Log.d(TAG, "Mosaico RGB agregado correctamente")
 
         } catch (e: Exception) {
             Log.e(TAG, "Error agregando la capa COG", e)
@@ -814,14 +755,10 @@ fun MapViewerScreen(
                         // Guardar la instancia del mapa.
                         mapLibreMap = map
 
-                        Log.d(TAG, "MapLibreMap inicializado")
-
                         // Cargar el estilo base de ArcGIS.
                         map.setStyle(
                             Style.Builder().fromJson(ARC_GIS_STYLE)
                         ) {
-
-                            Log.d(TAG, "Estilo ArcGIS cargado")
 
                             baseStyleReady = true
                         }
@@ -965,7 +902,6 @@ private fun addCogRasterLayer(
     tileData: TileJsonResponse,
     titilerBaseUrl: String
 ) {
-    Log.d(TAG, "Iniciando incorporación del COG")
 
     val style = map.style
 
@@ -982,8 +918,6 @@ private fun addCogRasterLayer(
     // modificar los caracteres {z}, {x}, {y}.
     val publicBase = titilerBaseUrl.trimEnd('/')
 
-    Log.d(TAG, "URL publicBase: $publicBase")
-
     val publicTileUrls = tileData.tiles.map { tileUrl ->
         tileUrl
             .replace("http://localhost:8001", publicBase)
@@ -991,19 +925,11 @@ private fun addCogRasterLayer(
             .replace("http://titiler:8000", publicBase)
     }
 
-    Log.d(TAG, "URL original: ${tileData.tiles}")
-    Log.d(TAG, "URL Android: $publicTileUrls")
-
     // Construir TileSet usando la versión recibida del TileJSON.
     val tileSet = TileSet(
         tileData.tileJson ?: "3.0.0",
         *publicTileUrls.toTypedArray()
     )
-
-
-    /*tileData.minZoom?.let {
-        tileSet.setMinZoom(it.toFloat())
-    }*/
 
     tileSet.setMinZoom(0f)
 
@@ -1020,7 +946,6 @@ private fun addCogRasterLayer(
 
     if (style.getSource("cog-rgb-source") == null) {
         style.addSource(rasterSource)
-        Log.d(TAG, "Fuente COG agregada")
     }
 
     // Crear capa raster encima de la imagen satelital.
@@ -1035,7 +960,6 @@ private fun addCogRasterLayer(
 
         style.addLayer(rasterLayer)
 
-        Log.d(TAG, "Capa cog-rgb-layer agregada correctamente")
     }
 }
 
@@ -1074,9 +998,7 @@ private fun moveCameraToMosaic(
         1000
     )
 
-    Log.d(TAG, "Cámara ajustada a los límites del mosaico")
 }
-
 
 private fun addTreesNdviLayer(
     map: MapLibreMap,
@@ -1125,7 +1047,6 @@ private fun addTreesNdviLayer(
 
         style.addLayer(treesLayer)
 
-        Log.d(TAG, "Capa de árboles NDVI agregada: $geoJsonUrl")
     }
 }
 

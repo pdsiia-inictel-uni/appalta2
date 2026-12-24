@@ -24,7 +24,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -60,7 +59,6 @@ val GENERAL_Q_SUGGESTIONS = listOf(
     "¿Cómo está el clima ahora?",
     "¿Cuál fue la temperatura máxima de ayer?",
 )
-
 
 @Composable
 fun ChatBotScreen(
@@ -118,8 +116,6 @@ fun ChatBotScreen(
         contentWindowInsets = WindowInsets(0),
         topBar = {
             GeneralChatTopBar(
-                //stationName = stationName,
-                //stationCode = stationCode,
                 canRestart = state.messages.isNotEmpty(),
                 onBackClick = onBackClick,
                 onRestartClick = { viewModel.newConversation() },
@@ -212,20 +208,6 @@ fun GeneralChatTopBar(
                 )
             }
             // Siempre visible durante la conversación: abre la lista de preguntas rápidas
-//            Surface(
-//                shape = RoundedCornerShape(20.dp),
-//                color = PrimaryGreen.copy(alpha = 0.08f),
-//                modifier = Modifier.clickable { onQuickClick() }
-//            ) {
-//                Row(
-//                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-//                    verticalAlignment = Alignment.CenterVertically
-//                ) {
-//                    Icon(Icons.Rounded.Bolt, contentDescription = null, tint = PrimaryGreen, modifier = Modifier.size(18.dp))
-//                    Spacer(modifier = Modifier.width(4.dp))
-//                    Text("Preguntas rápidas", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = PrimaryGreen)
-//                }
-//            }
             if (canRestart) {
                 IconButton(onClick = onRestartClick) {
                     Icon(
@@ -294,28 +276,5 @@ fun GeneralWelcomeContent(
         }
         Spacer(modifier = Modifier.height(4.dp))
         // Acceso a las consultas rápidas
-//        Surface(
-//            shape = RoundedCornerShape(12.dp),
-//            color = PrimaryGreen.copy(alpha = 0.08f),
-//            modifier = Modifier
-//                .fillMaxWidth()
-//                .clickable { onCommandsClick() }
-//        ) {
-//            Row(
-//                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-//                verticalAlignment = Alignment.CenterVertically
-//            ) {
-//                Icon(Icons.Rounded.Bolt, contentDescription = null, tint = PrimaryGreen)
-//                Spacer(modifier = Modifier.width(10.dp))
-//                Column {
-//                    Text("Preguntas rápidas", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = PrimaryGreen)
-//                    Text(
-//                        "Toca ⚡ para ver las preguntas y comandos rápidos (ej: /ahora, /temp-suelo ayer)",
-//                        fontSize = 12.sp,
-//                        color = TextGray
-//                    )
-//                }
-//            }
-//        }
     }
 }

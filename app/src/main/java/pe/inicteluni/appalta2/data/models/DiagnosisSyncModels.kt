@@ -99,29 +99,3 @@ data class DiagnosisDataSyncItemResult(
 
     val message: String
 )
-
-data class DiagnosisSyncResult(
-    val diagnosis_client_uuid: String,
-    val image_client_uuid: String,
-    val status: String,
-    val id_diagnosis: Long?,
-    val id_image: Long?,
-    val message: String?
-)
-
-data class OptimizedImageBatchResponse(
-    val total_received: Int,
-    val total_uploaded: Int,
-    val total_failed: Int,
-    val results: List<OptimizedImageResult>
-)
-
-data class OptimizedImageResult(
-    val image_client_uuid: String,
-    val status: String,
-    val diagnosis_status: String?,
-    val id_image: Long?,
-    val id_diagnosis: Long?,
-    val storage_path: String?,
-    val message: String?
-)

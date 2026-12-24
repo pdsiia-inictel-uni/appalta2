@@ -58,18 +58,4 @@ class CropFieldsViewModel(
         }
     }
 
-    /**
-     * Solo consulta SQLite. No realiza peticiones HTTP.
-     */
-    fun loadCachedCropFields() {
-        viewModelScope.launch {
-            val cachedFields = repository.getCachedCropFields()
-
-            _uiState.value = _uiState.value.copy(
-                cropFields = cachedFields,
-                isLoading = false,
-                error = null
-            )
-        }
-    }
 }

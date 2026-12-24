@@ -1,7 +1,5 @@
 package pe.inicteluni.appalta2.network
 
-
-import okhttp3.ResponseBody
 import pe.inicteluni.appalta2.data.models.NdviSummaryResponse
 import pe.inicteluni.appalta2.data.models.TileJsonResponse
 import retrofit2.Response
@@ -14,11 +12,6 @@ interface MapsApiService {
     suspend fun getRgbTileJson(
         @Path("storageId") storageId: String
     ): Response<TileJsonResponse>
-
-    @GET("v1/maps/{storageId}/trees/ndvi")
-    suspend fun getTreesNdvi(
-        @Path("storageId") storageId: String
-    ): Response<ResponseBody>
 
     @GET("v1/maps/{storageId}/trees/ndvi/summary")
     suspend fun getTreesNdviSummary(

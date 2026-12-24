@@ -14,11 +14,9 @@ import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
-import com.google.android.gms.tasks.CancellationTokenSource
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.resume
-import java.util.concurrent.atomic.AtomicReference
 
 class ImageLocationManager(context: Context) {
 
@@ -89,10 +87,6 @@ class ImageLocationManager(context: Context) {
                                     bestLocation = location
                                     onAccuracyUpdate?.invoke(location.accuracy)
 
-                                    Log.d(
-                                        TAG,
-                                        "Mejor GPS: ${location.accuracy} metros"
-                                    )
                                 }
 
                                 // Finalizar al alcanzar precisión deseada
@@ -158,93 +152,6 @@ class ImageLocationManager(context: Context) {
             null
         }
     }
-    // 1. Obtener ubicación actual del dispositivo
-    suspend fun getDeviceLocationprev(): ImageLocation? {
-
-        val fineGranted = ContextCompat.checkSelfPermission(
-            appContext,
-            Manifest.permission.ACCESS_FINE_LOCATION
-        ) == PackageManager.PERMISSION_GRANTED
-
-        val coarseGranted = ContextCompat.checkSelfPermission(
-            appContext,
-            Manifest.permission.ACCESS_COARSE_LOCATION
-        ) == PackageManager.PERMISSION_GRANTED
-
-        if (!fineGranted && !coarseGranted) {
-            Log.w(TAG, "No hay permisos de ubicación")
-            return null
-        }
-
-        val cancellationToken = CancellationTokenSource()
-
-        return try {
-
-            suspendCancellableCoroutine { continuation ->
-
-                continuation.invokeOnCancellation {
-                    cancellationToken.cancel()
-                }
-
-                try {
-
-                    fusedLocationClient.getCurrentLocation(
-                        Priority.PRIORITY_HIGH_ACCURACY,
-                        cancellationToken.token
-                    )
-                        .addOnSuccessListener { location ->
-
-                            if (continuation.isActive) {
-
-                                val result = location?.let {
-
-                                    ImageLocation(
-                                        latitude = it.latitude,
-                                        longitude = it.longitude,
-                                        accuracy = if (it.hasAccuracy()) {
-                                            it.accuracy
-                                        } else {
-                                            null
-                                        },
-                                        source = "device_gps",
-                                        capturedAt = it.time
-                                    )
-                                }
-
-                                continuation.resume(result)
-                            }
-                        }
-                        .addOnFailureListener { exception ->
-
-                            Log.e(
-                                TAG,
-                                "Error obteniendo ubicación",
-                                exception
-                            )
-
-                            if (continuation.isActive) {
-                                continuation.resume(null)
-                            }
-                        }
-
-                } catch (e: SecurityException) {
-
-                    Log.e(TAG, "Permiso de ubicación no disponible", e)
-
-                    if (continuation.isActive) {
-                        continuation.resume(null)
-                    }
-                }
-            }
-
-        } catch (e: Exception) {
-
-            Log.e(TAG, "Error obteniendo GPS", e)
-            null
-        }
-    }
-
-
 
     // 2. Obtener ubicación desde metadatos EXIF
     fun getExifLocation(uri: Uri): ImageLocation? {
@@ -277,23 +184,4 @@ class ImageLocationManager(context: Context) {
         }
     }
 
-    // 3. Convertir a android.location.Location para CameraX
-    fun toAndroidLocation(
-        imageLocation: ImageLocation
-    ): Location {
-
-        return Location("ImageLocationManager").apply {
-
-            latitude = imageLocation.latitude
-            longitude = imageLocation.longitude
-
-            imageLocation.accuracy?.let {
-                accuracy = it
-            }
-
-            imageLocation.capturedAt?.let {
-                time = it
-            }
-        }
-    }
 }

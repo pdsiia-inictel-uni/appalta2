@@ -97,11 +97,6 @@ fun HomeScreen(navController : NavController,
 
     val user_id = user?.id?: -1
 
-//    LaunchedEffect(Unit) {
-//        diagnoses.clear()
-//        diagnoses.addAll(dbManager.getDiagnosesByUser(user_id).distinctBy { it.id })
-//    }
-
     LaunchedEffect(Unit) {
         cropFieldsViewModel.loadCropFields()
     }
@@ -140,7 +135,6 @@ fun HomeScreen(navController : NavController,
         //Toast.makeText(context, "id_model=$id_model_class", Toast.LENGTH_SHORT).show()
         navController.navigate("photoPreview/$encodedUri/$id_diagnostico")
     }
-
 
     Column(
             modifier = Modifier
@@ -448,7 +442,6 @@ fun HomeScreen(navController : NavController,
             }
 
         }
-    //}
 }
 
 @Composable

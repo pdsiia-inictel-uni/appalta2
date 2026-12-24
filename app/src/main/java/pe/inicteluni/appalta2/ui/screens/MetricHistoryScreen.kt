@@ -23,10 +23,8 @@ import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import pe.inicteluni.appalta2.R
@@ -34,7 +32,6 @@ import pe.inicteluni.appalta2.network.SensorMeasurementHistoryItem
 import pe.inicteluni.appalta2.ui.components.SensorChart
 import pe.inicteluni.appalta2.ui.viewmodels.HistoryRange
 import pe.inicteluni.appalta2.ui.viewmodels.StationViewModel
-
 
 // --- ESTRUCTURA DE DATOS PARA LA PANTALLA DINÁMICA ---
 data class MetricConfig(
@@ -211,8 +208,6 @@ fun MetricHistoryScreen(metricId: String,
                     range = historyRange
                 )
 
-                //ChartCard(measurements, config)
-
                 Spacer(modifier = Modifier.height(20.dp))
 
                 Row(
@@ -262,10 +257,6 @@ fun MetricHistoryScreen(metricId: String,
                         Spacer(modifier = Modifier.height(12.dp))
 
                     }
-//                config.readings.forEach { reading ->
-//                    ReadingItemCard(config, value = reading.first, time = reading.second)
-//                    Spacer(modifier = Modifier.height(12.dp))
-//                }
 
                 Spacer(modifier = Modifier.height(32.dp))
             }
@@ -314,47 +305,6 @@ fun TimeSelector(
                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                 )
             }
-        }
-    }
-}
-
-@Composable
-fun ChartCard(measurements : List<SensorMeasurementHistoryItem>,
-              config: MetricConfig){
-
-
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = Color.White,
-        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE0E0E0))
-    ){
-        Column(
-            modifier = Modifier.padding(16.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(text = config.chartTitle, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.Black)
-                Box(
-                    modifier = Modifier
-                        .background(config.lightBgColor, RoundedCornerShape(8.dp))
-                        .padding(horizontal = 12.dp, vertical = 6.dp)
-                ){
-                    Text(text = config.unit, color = config.themeColor, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                }
-            }
-            Spacer(modifier = Modifier.height(24.dp))
-            // Gráfico Curvo Generado Dinámicamente
-            Box(modifier = Modifier.fillMaxWidth().height(140.dp)){
-                CurvedLineChart(
-                    values = measurements,
-                    themeColor = config.themeColor)
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
         }
     }
 }

@@ -1,6 +1,5 @@
 package pe.inicteluni.appalta2.ui.components
 
-import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -8,14 +7,12 @@ import androidx.compose.ui.graphics.Color
 import pe.inicteluni.appalta2.network.SensorMeasurementHistoryItem
 import androidx.compose.ui.Modifier
 import com.patrykandpatrick.vico.compose.cartesian.CartesianChartHost
-import com.patrykandpatrick.vico.compose.cartesian.Scroll
 import com.patrykandpatrick.vico.compose.cartesian.axis.HorizontalAxis
 import com.patrykandpatrick.vico.compose.cartesian.axis.VerticalAxis
 import com.patrykandpatrick.vico.compose.cartesian.data.CartesianChartModelProducer
 import com.patrykandpatrick.vico.compose.cartesian.data.lineModel
 import com.patrykandpatrick.vico.compose.cartesian.layer.rememberLineCartesianLayer
 import com.patrykandpatrick.vico.compose.cartesian.rememberCartesianChart
-import com.patrykandpatrick.vico.compose.cartesian.rememberVicoScrollState
 
 import com.patrykandpatrick.vico.compose.cartesian.data.CartesianValueFormatter
 import com.patrykandpatrick.vico.compose.common.component.rememberTextComponent
@@ -28,8 +25,6 @@ import pe.inicteluni.appalta2.ui.viewmodels.HistoryRange
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-
-
 
 @Composable
 fun SensorChart(
@@ -50,19 +45,6 @@ fun SensorChart(
     }
 
     LaunchedEffect(measurements) {
-
-        if (measurements.isNotEmpty()) {
-            val minTime = measurements.minOf { it.timestamp }
-            val maxTime = measurements.maxOf { it.timestamp }
-            val diffSeconds = maxTime - minTime
-            val diffHours = diffSeconds / 3600.0
-
-            android.util.Log.d("SensorChartDebug", "Total de mediciones: ${measurements.size}")
-            android.util.Log.d("SensorChartDebug", "Primer timestamp: $minTime | Último timestamp: $maxTime")
-            android.util.Log.d("SensorChartDebug", "Rango de tiempo cubierto: ~${String.format("%.2f", diffHours)} horas")
-        } else {
-            android.util.Log.d("SensorChartDebug", "La lista de mediciones está vacía.")
-        }
 
         modelProducer.runTransaction {
 
@@ -104,7 +86,6 @@ fun SensorChart(
         )
 
         CartesianValueFormatter { _, value, _ ->
-            Log.d("AXIS", "Pattern = $pattern")
             sdf.format(Date(value.toLong() * 1000))
         }
     }
@@ -117,7 +98,6 @@ fun SensorChart(
             HistoryRange.MONTH_2 -> 10 * 24 * 3600 // 10 días
         }
     }
-
 
     CartesianChartHost(
 
@@ -155,12 +135,6 @@ fun SensorChart(
         zoomState = rememberVicoZoomState(
             initialZoom = Zoom.Content
         )
-//        scrollState =
-//            rememberVicoScrollState(
-//
-//                initialScroll = Scroll.Absolute.End
-//
-//            )
 
     )
 

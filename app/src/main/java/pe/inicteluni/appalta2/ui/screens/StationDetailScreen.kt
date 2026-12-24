@@ -1,18 +1,8 @@
 package pe.inicteluni.appalta2.ui.screens
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -34,11 +24,7 @@ import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -212,7 +198,6 @@ fun StationDetailScreen(onBackClick: () -> Unit,
             Spacer(modifier = Modifier.height(104.dp))
         }
 
-
     }
 
 }
@@ -244,7 +229,6 @@ fun MapSectionCard(
 
     }
 
-    //val stationLocation = LatLng(-12.083875783928, -76.99706580385)
     var mapLibreMap by remember { mutableStateOf<MapLibreMap?>(null) }
 
     val mapView =  rememberMapViewWithLifecycle()
@@ -270,7 +254,6 @@ fun MapSectionCard(
           ]
         }
     """.trimIndent()
-
 
     Surface(
         shape = RoundedCornerShape(16.dp),
@@ -459,13 +442,11 @@ fun MapSectionCard(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-
             }
 
         }
     }
 }
-
 
 @Composable
 fun CustomTopBar(onBackClick: () -> Unit) {
@@ -599,7 +580,6 @@ fun ConditionCard(
                 ) {
                     Icon(
                         painter = painterResource(icon),
-                        //imageVector = icon,
                         contentDescription = title,
                         tint = tintIcon,
                         modifier = Modifier.size(20.dp)
@@ -631,7 +611,6 @@ fun ConditionCard(
         }
     }
 }
-
 
 // =====================================================================
 // FUNCIONES AUXILIARES PARA EL CICLO DE VIDA

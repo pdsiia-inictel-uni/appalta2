@@ -12,7 +12,9 @@ import pe.inicteluni.appalta2.data.AgroclimaticRepository
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import pe.inicteluni.appalta2.data.models.AgroclimaticReport
-class AgroclimaticViewModel : ViewModel() {
+class AgroclimaticViewModel(
+    private val repository: AgroclimaticRepository
+) : ViewModel() {
 
     private val gson = Gson()
 
@@ -22,8 +24,6 @@ class AgroclimaticViewModel : ViewModel() {
     private val _streamAnalysis = MutableStateFlow(JsonObject())
 
     val streamAnalysis = _streamAnalysis.asStateFlow()
-    private val repository = AgroclimaticRepository()
-
     private val _events =
         MutableStateFlow<List<AgroclimaticSseEvent>>(emptyList())
 
@@ -45,7 +45,6 @@ class AgroclimaticViewModel : ViewModel() {
             _events.value = emptyList()
             _report.value = null
 
-
             try {
                 repository.generateReport(request).collect { event ->
 
@@ -58,16 +57,8 @@ class AgroclimaticViewModel : ViewModel() {
                             AgroclimaticReport::class.java
                         )
 
-                        android.util.Log.d(
-                            "AGROCLIMATIC_REPORT",
-                            "Informe convertido correctamente"
-                        )
                     }
 
-                    android.util.Log.d(
-                        "AGROCLIMATIC_SSE",
-                        "Evento recibido: ${event.event}"
-                    )
                 }
 
             } catch (e: Exception) {
